@@ -51,6 +51,17 @@ function sameSite(req: NextRequest) {
   }
 }
 
+/** Far above the longest valid enquiry. Checked before validation, so a huge list cannot use up memory. */
+const MAX_BODY = 64 * 1024
+
+function parse(raw: string): unknown {
+  try {
+    return JSON.parse(raw)
+  } catch {
+    return null
+  }
+}
+
 const oneLine = (s: string) => s.replace(/[\r\n]+/g, " ").slice(0, 200)
 
 interface Mail { to: string; replyTo: string; subject: string; text: string }
@@ -78,7 +89,9 @@ export async function POST(req: NextRequest) {
   const ip = (req.headers.get("x-forwarded-for")?.split(",")[0] ?? "unknown").trim()
   if (tooMany(ip)) return NextResponse.json({ error: "Too many enquiries. Please try again in a few minutes." }, { status: 429 })
 
-  const parsed = schema.safeParse(await req.json().catch(() => null))
+  const raw = await req.text()
+  if (raw.length > MAX_BODY) return NextResponse.json({ error: "The enquiry is too long." }, { status: 413 })
+  const parsed = schema.safeParse(parse(raw))
   if (!parsed.success) {
     const fieldErrors: Record<string, string> = {}
     for (const i of parsed.error.issues) fieldErrors[String(i.path[0] ?? "form")] ??= i.message

@@ -65,6 +65,21 @@ test("every page opens, and no link or image on it is broken", async () => {
   assert.deepEqual(broken, [])
 })
 
+test("search engines get the right address, or are kept out when none is set", async () => {
+  const site = process.env.NEXT_PUBLIC_SITE_URL
+  const robots = await (await fetch(`${base}/robots.txt`)).text()
+  const home = await (await fetch(base)).text()
+  if (!site) {
+    assert.match(robots, /^Disallow: \/$/m)
+    assert.match(home, /<meta name="robots" content="noindex/)
+    return
+  }
+  assert.ok(robots.includes(`Sitemap: ${site}/sitemap.xml`), robots)
+  assert.doesNotMatch(robots, /^Disallow: \/$/m)
+  assert.doesNotMatch(home, /noindex/)
+  assert.ok(home.includes(`<link rel="canonical" href="${site}"`), "the home page names the wrong address")
+})
+
 test("an unknown address shows the not-found page", async () => {
   assert.equal((await fetch(`${base}/no-such-page`)).status, 404)
 })

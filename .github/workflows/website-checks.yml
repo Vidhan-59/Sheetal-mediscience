@@ -31,6 +31,7 @@ jobs:
         working-directory: website
     env:
       NEXT_TELEMETRY_DISABLED: 1
+      NEXT_PUBLIC_SITE_URL: https://www.sheetalmediscience.com # same as on Vercel
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7

@@ -37,5 +37,5 @@ To run the same checks on your computer: `npm run lint`, `npm run build`, then `
 
 Set these in Vercel under **Settings > Environment Variables**, then redeploy. `.env.example` lists them all. For your own computer, copy it to `.env.local`. Never commit real passwords or keys.
 
-- `NEXT_PUBLIC_SITE_URL`: the address of the live site. Until it is set, search engines are told not to list the site.
+- `NEXT_PUBLIC_SITE_URL`: the address of the live site, already set to `https://www.sheetalmediscience.com`. Without it, search engines are told not to list the site. If the address ever changes, change it in `.github/workflows/website-checks.yml` too.
 - Email: either `RESEND_API_KEY` and `CONTACT_FROM`, or the `SMTP_*` values. Until one is set, the enquiry form does not send. It offers the buyer WhatsApp or email instead, with their details filled in.

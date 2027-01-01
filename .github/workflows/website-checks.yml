@@ -1,0 +1,48 @@
+# Checks the website on every push to main and on every pull request.
+#
+# Vercel builds each push to main at the same time. It waits for the job below
+# to pass before it puts the new version on the live site, so a broken change
+# never replaces the working site.
+#
+# Vercel finds this job by its name, "Website checks". If you rename it here,
+# rename it in Vercel too: Settings > Build and Deployment > Deployment Checks.
+name: Website checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+# A newer push replaces the checks of an older one.
+concurrency:
+  group: website-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  website-checks:
+    name: Website checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: website
+    env:
+      NEXT_TELEMETRY_DISABLED: 1
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26 # the version Vercel uses for this project
+          cache: npm
+          cache-dependency-path: website/package-lock.json
+      - name: Install packages
+        run: npm ci
+      - name: Check code style
+        run: npm run lint
+      - name: Build, with type checks
+        run: npm run build
+      - name: Test every page, link and the enquiry form
+        run: npm test

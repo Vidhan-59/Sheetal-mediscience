@@ -42,19 +42,36 @@ before(async () => {
 
 after(() => server?.kill())
 
+const plain = (s) => s.replaceAll("&amp;", "&").replaceAll("&#x27;", "'")
+
 test("every page opens, and no link or image on it is broken", async () => {
   const sitemap = await (await fetch(`${base}/sitemap.xml`)).text()
   const pages = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname)
-  assert.ok(pages.length >= 30, `the sitemap lists only ${pages.length} pages`)
+  assert.ok(pages.length >= 20, `the sitemap lists only ${pages.length} pages`)
 
   const linked = new Set()
+  const titles = new Set()
+  const descriptions = new Set()
   for (const page of pages) {
     const res = await fetch(base + page)
     const html = await res.text()
     assert.equal(res.status, 200, `${page} answered ${res.status}`)
     assert.equal(html.match(/<h1[\s>]/g)?.length, 1, `${page} should have one main heading`)
     for (const [, path] of html.matchAll(/(?:href|src)="(\/[^"/][^"]*)"/g)) linked.add(path.replaceAll("&amp;", "&").split("#")[0])
+    for (const [, set] of html.matchAll(/srcset="([^"]+)"/gi)) for (const part of set.split(", ")) linked.add(part.split(" ")[0])
+    for (const [, url] of html.matchAll(/property="og:image" content="([^"]+)"/g)) linked.add(new URL(url).pathname)
+
+    // What search engines show: one title and one description per page, short enough to be read in full.
+    const title = plain(html.match(/<title>([^<]*)<\/title>/)?.[1] ?? "")
+    const description = plain(html.match(/<meta name="description" content="([^"]*)"/)?.[1] ?? "")
+    assert.ok(title.length > 10 && title.length < 60, `${page}: the title has ${title.length} characters`)
+    assert.ok(description.length >= 140 && description.length <= 155, `${page}: the description has ${description.length} characters`)
+    titles.add(title)
+    descriptions.add(description)
+    for (const [, data] of html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)) JSON.parse(data)
   }
+  assert.equal(titles.size, pages.length, "two pages share a title")
+  assert.equal(descriptions.size, pages.length, "two pages share a description")
 
   const broken = []
   for (const path of linked) {
@@ -80,11 +97,20 @@ test("search engines get the right address, or are kept out when none is set", a
   assert.ok(home.includes(`<link rel="canonical" href="${site}"`), "the home page names the wrong address")
 })
 
+test("old product addresses lead to the new ones", async () => {
+  const go = async (path) => {
+    const res = await fetch(base + path, { redirect: "manual" })
+    return [res.status, new URL(res.headers.get("location"), base).pathname]
+  }
+  assert.deepEqual(await go("/products"), [308, "/pharma-intermediates"])
+  assert.deepEqual(await go("/products/diphenyl-acetonitrile"), [308, "/pharma-intermediates/diphenyl-acetonitrile"])
+})
+
 test("an unknown address shows the not-found page", async () => {
   assert.equal((await fetch(`${base}/no-such-page`)).status, 404)
 })
 
-const enquiry = { kind: "quote", product: "TBAB", quantity: "5 kg", country: "India", name: "Test Buyer", email: "buyer@example.com", elapsed: 9000 }
+const enquiry = { kind: "quote", product: "2-Mercapto Benzimidazole (CAS 583-39-1)", quantity: "5 kg", grade: "98%", country: "India", name: "Test Buyer", company: "Test Labs", email: "buyer@example.com", elapsed: 9000 }
 let visitor = 0
 /** Each call comes from a new visitor, so the limit per visitor does not get in the way. */
 const send = (body, { origin = base, from = `10.0.0.${++visitor}` } = {}) =>
@@ -101,7 +127,7 @@ test("the enquiry form names the fields that need fixing", async () => {
     return Object.keys((await res.json()).fieldErrors).sort()
   }
   assert.deepEqual(await fields({ ...enquiry, email: "not an email" }), ["email"])
-  assert.deepEqual(await fields({ ...enquiry, quantity: "", country: "" }), ["country", "quantity"])
+  assert.deepEqual(await fields({ ...enquiry, quantity: "", country: "", company: "" }), ["company", "country", "quantity"])
 })
 
 test("the enquiry form refuses other websites, huge requests and floods", async () => {

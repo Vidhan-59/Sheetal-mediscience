@@ -1,126 +1,130 @@
-import { ArrowDown, ArrowRight } from "lucide-react"
-import type { Metadata } from "next"
+import { ArrowRight, Download } from "lucide-react"
 import Link from "next/link"
-import { ContactBand } from "@/components/contact-band"
-import { ProductList } from "@/components/product-list"
-import { ProductSearch } from "@/components/product-search"
-import { families, productsIn } from "@/lib/products"
-import { site } from "@/lib/site"
+import { CompanyDetails } from "@/components/company-details"
+import { Enquire } from "@/components/enquire"
+import { Faq } from "@/components/faq"
+import { JsonLd } from "@/components/json-ld"
+import { ProductTable } from "@/components/product-table"
+import { Rows } from "@/components/rows"
+import { Scene } from "@/components/scene"
+import { Scheme } from "@/components/scheme"
+import { SearchBox } from "@/components/search-box"
+import { products } from "@/lib/catalogue"
+import { guides } from "@/lib/guides"
+import { scenes } from "@/lib/images"
+import { pageMeta } from "@/lib/seo"
+import { cataloguePdf, productPath, site } from "@/lib/site"
 
-export const metadata: Metadata = { alternates: { canonical: "/" }, openGraph: { title: `${site.name} | APIs and Pharma Intermediates`, description: site.description, url: "/", siteName: site.name, type: "website" } }
+export const metadata = pageMeta("/", `Pharma Intermediates and API Supplier | ${site.name}`, site.description)
+
+const mmbi = productPath("2-mercapto-5-methoxybenzimidazole")
 
 const steps = [
-  ["Enquiry", "You send the product, quantity, specification and destination."],
-  ["Confirmation", "We confirm what can be supplied, and against which specification."],
-  ["Quotation", "You receive price, packing and terms for that requirement."],
-  ["Documents", "Paperwork is prepared for the agreed terms and destination."],
-  ["Despatch", "The shipment is coordinated and tracked to delivery."],
+  ["Enquiry", "You send the product name or CAS number, the quantity, your specification and the destination."],
+  ["Confirmation", "We tell you what we can supply, and against which specification. A sample can be arranged first."],
+  ["Quotation", "You get a price, packing and delivery terms for that exact requirement."],
+  ["Documents", "COA, safety data sheet and export papers are prepared for the agreed terms and destination."],
+  ["Dispatch", "The goods leave by road, sea or air, and we stay in contact until they reach you."],
 ]
+const order = (i: number) => ({ "--i": i }) as React.CSSProperties
 
 export default function Home() {
   return (
     <>
-      <section className="bg-mist">
-        <div className="wrap grid items-center gap-12 py-12 md:py-16 lg:grid-cols-[1.08fr_.92fr] lg:gap-16 lg:py-20">
-          <div>
-            <h1 className="h1 max-w-[15ch] lg:!text-[3.75rem]">Pharma intermediates and APIs, quoted to your specification</h1>
-            <p className="lead mt-6 !max-w-[46ch]">For API makers, contract manufacturers and laboratories. Supplied from Ahmedabad, India.</p>
-            <div className="mt-8 max-w-xl"><ProductSearch /></div>
-            <p className="mt-4 text-slate">
-              Try <Link className="link num" href="/products/2-mercapto-5-methoxybenzimidazole">37052-78-1</Link>, <Link className="link" href="/products/tetrabutyl-ammonium-bromide">TBAB</Link> or <Link className="link" href="/products?q=modafinil">modafinil</Link>
+      <section className="on-dark relative z-10 bg-navy text-white">
+        <div className="wrap flex flex-col justify-center py-[clamp(2.75rem,6vw,5rem)] lg:min-h-[min(44rem,calc(100svh-7.5rem))]">
+          <div className="rise lg:w-[50%]">
+            <h1 className="h1 max-w-[21ch] !text-white">Pharma intermediates and APIs from India</h1>
+            <p className="lead mt-5 max-w-[48ch] text-pale" style={order(1)}>{site.name} supplies API makers, formulators and laboratories from Ahmedabad. Every order is quoted against your own specification.</p>
+            <div className="relative z-10 mt-8 max-w-[34rem]" style={order(2)}><SearchBox id="home-search" /></div>
+            <p className="mt-4 text-pale" style={order(3)}>
+              For example <Link className="link-dark num text-white" href={mmbi}>37052-78-1</Link>, <Link className="link-dark text-white" href={productPath("2-mercapto-benzimidazole")}>lansoprazole</Link> or <Link className="link-dark text-white" href={productPath("benzhydryl-thioacetamide")}>modafinil</Link>
             </p>
           </div>
+        </div>
+        <Scene pic={scenes.laboratory} first focus="60% 45%" sizes="(min-width: 1024px) 44vw, 100vw" className="h-[62vw] max-h-96 lg:!absolute lg:inset-y-0 lg:right-0 lg:h-auto lg:max-h-none lg:w-[44%]" />
+      </section>
 
-          <figure className="rounded-[14px] bg-white p-6 shadow-[0_24px_60px_-36px_rgba(8,31,51,.5)] sm:p-8">
-            <div className="grid items-center gap-x-4 sm:grid-cols-[minmax(0,1fr)_12.5rem]">
-              <img src="/structures/2-mercapto-5-methoxybenzimidazole.svg" alt="Structure of 2-mercapto-5-methoxybenzimidazole" width={480} height={360} className="h-36 w-full object-contain sm:h-40" />
-              <div>
-                <p className="text-sm font-bold text-green">Intermediate we supply</p>
-                <p className="mt-1 font-bold leading-snug text-navy">2-Mercapto-5-Methoxy&shy;benzimidazole</p>
-                <p className="num text-slate">CAS 37052-78-1</p>
-              </div>
-            </div>
-            <div className="my-3 flex items-center gap-4 text-slate" aria-hidden>
-              <span className="h-px flex-1 bg-line" /><ArrowDown className="size-6 text-blue" /><span className="h-px flex-1 bg-line" />
-            </div>
-            <div className="grid items-center gap-x-4 sm:grid-cols-[minmax(0,1fr)_12.5rem]">
-              <img src="/structures/omeprazole.svg" alt="Structure of omeprazole" width={480} height={360} className="h-36 w-full object-contain sm:h-40" />
-              <div>
-                <p className="text-sm font-bold text-blue">API it is used to make</p>
-                <p className="mt-1 font-bold leading-snug text-navy">Omeprazole</p>
-                <p className="num text-slate">CAS 73590-58-6</p>
-              </div>
-            </div>
-            <figcaption className="mt-5 border-t border-line pt-4 text-sm text-slate">A documented route, shown in outline. Further steps and reagents are needed between the two.</figcaption>
-          </figure>
+      <section className="wrap section">
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-x-12 gap-y-5" data-reveal>
+          <div>
+            <h2 className="h2">Pharma intermediates we supply</h2>
+            <p className="lead mt-2 text-slate">Open a product for its specification, uses, packing and documents.</p>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <a href={cataloguePdf} download className="btn btn-line"><Download aria-hidden className="size-[1.125rem]" /> Product catalogue (PDF)</a>
+          </div>
+        </div>
+        <div data-reveal><ProductTable list={products} caption="Pharma intermediates with CAS number, formula, molecular weight, typical assay and the API each is used for" /></div>
+        <p className="mt-5 text-slate">Need something that is not listed? <Link className="link" href="/request-a-quote">Send us the CAS number</Link> and we will check whether it can be sourced.</p>
+      </section>
+
+      <section className="border-y border-line bg-mist">
+        <div className="wrap section">
+          <div className="mb-10 max-w-[46rem]" data-reveal>
+            <h2 className="h2">Where an intermediate fits</h2>
+            <p className="lead mt-3">An API maker buys part of the molecule ready to use, and builds the rest. In published routes to omeprazole, our benzimidazole supplies the half shown in blue.</p>
+          </div>
+          <Scheme />
+          <p className="small mt-9 text-slate">Shown in outline. The full process has more steps and reagents. <Link className="link" href={mmbi}>See this intermediate</Link></p>
         </div>
       </section>
 
-      <section className="section">
-        <div className="wrap">
-          <div className="mb-9 flex flex-wrap items-end justify-between gap-5">
-            <div>
-              <h2 className="h2">Pharma intermediates</h2>
-              <p className="lead mt-3">Benzimidazole and diphenyl building blocks. Grades are typical; the final specification is agreed per order.</p>
-            </div>
-            <Link href="/products" className="btn btn-line">See all products <ArrowRight aria-hidden className="size-4" /></Link>
+      <section className="wrap section grid gap-x-16 gap-y-8 lg:grid-cols-[1fr_1.25fr]">
+        <div data-reveal>
+          <h2 className="h2">APIs on enquiry</h2>
+          <p className="lead mt-3">We take API enquiries one molecule at a time, and confirm availability and documents before we quote.</p>
+          <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
+            <Link href="/request-a-quote?type=api" className="btn btn-primary">Send an API enquiry</Link>
+            <Link href="/apis" className="link py-1">Intermediates by API</Link>
           </div>
-          <ProductList items={productsIn("intermediates")} />
+        </div>
+        <div data-reveal style={order(1)}>
+          <Rows rows={[
+            ["Molecule", "API name, salt form and CAS number"],
+            ["Standard", "IP, BP, USP, Ph. Eur. or your own specification"],
+            ["Quantity", "For the trial and for regular orders"],
+            ["Documents", "Whatever your quality team needs to approve a source"],
+            ["Destination", "Country of use, and the delivery port or city"],
+          ]} />
         </div>
       </section>
 
-      <section className="on-dark bg-navy text-white">
-        <div className="wrap section grid gap-12 lg:grid-cols-[1fr_1fr] lg:gap-20">
-          <div>
-            <h2 className="h2 !text-white">Looking for an API?</h2>
-            <p className="mt-5 max-w-[48ch] text-lg text-[#d5e6ef]">We take API enquiries one by one. Tell us which molecule and which pharmacopoeia you work to, and we confirm availability and documents before quoting.</p>
-            <Link href="/request-a-quote?type=api" className="btn btn-mint mt-8">Send an API enquiry</Link>
+      <section className="border-t border-line lg:grid lg:grid-cols-2">
+        <Scene pic={scenes.warehouse} sizes="(min-width: 1024px) 50vw, 100vw" focus="35% 50%" className="h-[60vw] max-h-[26rem] lg:h-auto lg:max-h-none" />
+        <div className="px-[clamp(1.25rem,3.6vw,3rem)] py-[clamp(3rem,5.5vw,5rem)] lg:pl-14 xl:pr-[max(3rem,calc((100vw-84rem)/2+3rem))]">
+          <h2 className="h2" data-reveal>From enquiry to delivery</h2>
+          <ol className="mt-6 border-b border-line">
+            {steps.map(([t, d], i) => (
+              <li key={t} className="grid grid-cols-[2rem_1fr] gap-x-2 border-t border-line py-4" data-reveal style={order(i)}><span className="num font-semibold text-blue">{i + 1}</span><div><h3 className="!text-[1.0625rem]">{t}</h3><p className="mt-0.5 text-slate">{d}</p></div></li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <section className="border-t border-line">
+        <div className="wrap section grid gap-x-16 gap-y-12 lg:grid-cols-[1.25fr_1fr]">
+          <div data-reveal>
+            <h2 className="h2 mb-5">Common questions</h2>
+            <Faq list={[
+              [`What does ${site.name} supply?`, "Pharma intermediates and active pharmaceutical ingredients (APIs) for companies and laboratories. The intermediates listed here include benzimidazole thiols for omeprazole and lansoprazole, diphenyl building blocks and aryl acids."],
+              ["Where is the company based?", `In Ahmedabad, Gujarat, India. Export orders leave from ${site.ports.slice(0, -1).join(", ")} or ${site.ports.at(-1)}, on EXW, FOB, CFR or CIF terms.`],
+              ["How do I get a price?", "Send the product or CAS number, the quantity, the grade and the destination country. There is no price list, because grade, documents and destination change the offer."],
+              ["Which documents can I ask for?", "A certificate of analysis for the batch, a safety data sheet, the method of analysis and a certificate of origin. Ask for any other statement in your enquiry, and we confirm it before you order."],
+            ]} />
           </div>
-          <div>
-            <h3 className="h3 !text-white">What to include</h3>
-            <ul className="mt-4 border-t border-[#3b5f7d]">
-              {["API name and CAS number", "Pharmacopoeia: IP, BP, USP or Ph. Eur.", "Quantity, for trial and for regular orders", "Documents your quality team needs", "Destination country"].map((t) => (
-                <li key={t} className="border-b border-[#3b5f7d] py-3.5">{t}</li>
-              ))}
+          <div data-reveal style={order(1)}>
+            <h2 className="h2 mb-5">Guides for buyers</h2>
+            <ul className="border-b border-line">
+              {guides.map((g) => (<li key={g.slug} className="border-t border-line"><Link href={`/guides/${g.slug}`} className="group flex items-center justify-between gap-6 py-4 font-semibold leading-snug text-navy transition-colors hover:text-blue">{g.title}<ArrowRight aria-hidden className="arrow size-[1.125rem] shrink-0 text-blue" /></Link></li>))}
             </ul>
           </div>
         </div>
       </section>
 
-      <section className="section">
-        <div className="wrap grid gap-14 lg:grid-cols-2 lg:gap-20">
-          {families.slice(1).map((f) => (
-            <div key={f.slug}>
-              <h2 className="h2 !text-[1.875rem]">{f.name}</h2>
-              <p className="mt-3 text-slate">{f.description}</p>
-              <ul className="mt-6 columns-1 gap-8 sm:columns-2">
-                {productsIn(f.slug).map((p) => (
-                  <li key={p.slug} className="break-inside-avoid">
-                    <Link href={`/products/${p.slug}`} className="inline-block py-1.5 font-semibold leading-snug text-blue underline-offset-4 hover:underline">{p.name}</Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section className="section border-t border-line">
-        <div className="wrap">
-          <h2 className="h2">From enquiry to delivery</h2>
-          <ol className="mt-10 grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-5">
-            {steps.map(([t, d], i) => (
-              <li key={t} className="border-t-2 border-navy pt-4">
-                <h3 className="h3"><span className="num mr-2 text-green">{i + 1}</span>{t}</h3>
-                <p className="mt-2 text-slate">{d}</p>
-              </li>
-            ))}
-          </ol>
-          <p className="mt-10">Need a COA or SDS first? <Link className="link" href="/quality">See which documents we provide</Link></p>
-        </div>
-      </section>
-
-      <ContactBand />
+      <CompanyDetails />
+      <Enquire />
+      <JsonLd data={{ "@context": "https://schema.org", "@type": "WebSite", "@id": `${site.url}/#website`, name: site.name, url: site.url, inLanguage: "en", publisher: { "@id": `${site.url}/#organization` } }} />
     </>
   )
 }

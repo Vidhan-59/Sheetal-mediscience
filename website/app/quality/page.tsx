@@ -1,45 +1,54 @@
 import Link from "next/link"
-import { ContactBand } from "@/components/contact-band"
+import { Enquire } from "@/components/enquire"
+import { Faq } from "@/components/faq"
 import { PageHead } from "@/components/page-head"
+import { Rows } from "@/components/rows"
+import { scenes } from "@/lib/images"
 import { pageMeta } from "@/lib/seo"
 
-export const metadata = pageMeta("/quality", "COA, SDS and Shipping Documents", "Documents supplied with pharma intermediates: certificate of analysis, safety data sheet, method of analysis, certificate of origin and export paperwork.")
-
-const quality = [
-  ["Certificate of analysis (COA)", "Test results for the batch, set against the agreed specification."],
-  ["Safety data sheet (SDS)", "Hazards, handling, storage and transport in the GHS 16-section format."],
-  ["Method of analysis", "How each test is carried out, so your laboratory can repeat it."],
-]
-const shipping = [
-  ["Commercial invoice and packing list", "Every export shipment."],
-  ["Certificate of origin", "When your customs authority or bank asks for it."],
-  ["Bill of lading or air waybill", "Sea or air freight, as agreed."],
-  ["Dangerous goods declaration", "Materials classed as dangerous for transport."],
-]
-function Table({ rows }: { rows: string[][] }) {
-  return (
-    <dl className="mt-6 border-t-2 border-navy">
-      {rows.map(([t, d]) => (
-        <div key={t} className="grid gap-x-10 gap-y-1 border-b border-line py-5 md:grid-cols-[22rem_1fr]"><dt className="font-bold text-navy">{t}</dt><dd className="text-slate">{d}</dd></div>
-      ))}
-    </dl>
-  )
-}
+export const metadata = pageMeta("/quality", "Quality and Compliance: COA, SDS, DMF and GMP Papers", "Quality documents for pharma intermediates and APIs: COA, SDS, method of analysis, and how GMP and DMF papers are confirmed. Ask for yours with a quote.", "quality")
 
 export default function QualityPage() {
   return (
     <>
-      <PageHead title="Documents for your quality team">Tell us which documents you need when you enquire. We confirm them before you place the order, not after.</PageHead>
-      <div className="wrap section space-y-16">
-        <section><h2 className="h2">Quality documents, on request</h2><Table rows={quality} /></section>
-        <section><h2 className="h2">Shipping documents</h2><Table rows={shipping} /></section>
-        <section className="max-w-[68ch]">
-          <h2 className="h2">Testing before you commit</h2>
-          <p className="mt-5">New buyers usually move from a sample to a trial lot, then to regular orders. Sample terms are agreed per enquiry, so include the specification you are testing against and your delivery address.</p>
-          <p className="mt-4">Need something else, such as a residual solvent or nitrosamine statement? <Link className="link" href="/request-a-quote">Ask in your enquiry</Link> and we will tell you whether it can be provided.</p>
-        </section>
-      </div>
-      <ContactBand />
+      <PageHead title="Quality and compliance" path={[["Quality and compliance", "/quality"]]} picture={scenes.laboratory} focus="75% 60%">
+        Tell us which quality documents you need when you enquire. We confirm them before you place the order, not after.
+      </PageHead>
+      <section className="wrap section grid gap-x-16 gap-y-6 lg:grid-cols-[1fr_2fr]">
+        <h2 className="h2" data-reveal>Documents on request</h2>
+        <div data-reveal><Rows rows={[
+          ["Certificate of analysis", <>Test results for the batch, set against the agreed specification. <Link key="l" className="link" href="/guides/certificate-of-analysis">How to read a COA</Link></>],
+          ["Safety data sheet", "Hazards, handling, storage and transport in the GHS 16-section format. Also called SDS or MSDS."],
+          ["Method of analysis", "How each test is carried out, so your laboratory can repeat it."],
+          ["Statements", "TSE/BSE, residual solvents, elemental impurities or nitrosamine risk. Ask for the ones you need, and we tell you whether the source can provide them."],
+        ]} /></div>
+      </section>
+      <section className="border-y border-line bg-mist">
+        <div className="wrap section grid gap-x-16 gap-y-6 lg:grid-cols-[1fr_2fr]">
+          <div data-reveal><h2 className="h2">GMP, DMF and other filings</h2><p className="mt-3 max-w-[40ch] text-slate">A certificate belongs to one site or one product. We do not put general claims on this website.</p></div>
+          <div data-reveal><Rows rows={[
+            ["GMP certificate", "Issued to a manufacturing site. If your order needs one, we ask the manufacturer of that material and show you the certificate before you order."],
+            ["DMF or CEP", "Held by the maker of an API. Intermediates are normally described inside the API maker’s own filing."],
+            ["Pharmacopoeia grade", "Applies to APIs with a monograph in IP, BP, USP or Ph. Eur. Intermediates are supplied to an agreed specification."],
+          ]} /></div>
+        </div>
+      </section>
+      <section className="wrap section grid gap-x-16 gap-y-6 lg:grid-cols-[1fr_2fr]">
+        <h2 className="h2" data-reveal>Test it before you commit</h2>
+        <div className="max-w-[68ch] space-y-4" data-reveal>
+          <p>New buyers usually move from a sample to a trial lot, then to regular orders. Sample terms are agreed for each enquiry, so include the specification you test against and your delivery address.</p>
+          <p>When a batch arrives, compare the batch number on the drum with the certificate, and test it against your own limits before use.</p>
+        </div>
+      </section>
+      <section className="wrap grid gap-x-16 gap-y-6 pb-[clamp(3.5rem,6.4vw,6rem)] lg:grid-cols-[1fr_2fr]">
+        <h2 className="h2" data-reveal>Common questions</h2>
+        <Faq list={[
+          ["Is Sheetal Mediscience GMP certified?", "We do not claim a GMP certificate on this website. If your order needs GMP material, say so in the enquiry and we will confirm the manufacturing site and its certificate first."],
+          ["Can you work to our specification?", "Yes, that is how we quote. Send your limits and test methods, and we tell you which of them can be met."],
+          ["Who do I tell about a quality problem?", "Reply to your order email or call us, with the batch number and your test result. Keep a sealed sample from the batch."],
+        ]} />
+      </section>
+      <Enquire />
     </>
   )
 }

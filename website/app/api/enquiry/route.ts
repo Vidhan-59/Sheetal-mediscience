@@ -10,7 +10,8 @@ const text = (max: number) => z.string().trim().max(max).default("")
 const schema = z
   .object({
     kind: z.enum(["quote", "api", "general"]),
-    product: text(200), quantity: text(120), specification: text(3000), country: text(80),
+    /** One product per line. */
+    product: text(1500), quantity: text(200), grade: text(200), specification: text(3000), country: text(80),
     documents: z.array(z.string().max(60)).max(10).default([]),
     name: z.string().trim().min(2, "Enter your name").max(120),
     company: text(160),
@@ -29,6 +30,7 @@ const schema = z
     if (d.product.length < 2) need("product", "Enter the product name or CAS number")
     if (!d.quantity) need("quantity", "Enter the quantity you need")
     if (!d.country) need("country", "Enter the destination country")
+    if (d.company.length < 2) need("company", "Enter your company name")
   })
 
 /** Best-effort limit per visitor: each server instance keeps its own count. */
@@ -51,7 +53,6 @@ function sameSite(req: NextRequest) {
   }
 }
 
-/** Far above the longest valid enquiry. Checked before validation, so a huge list cannot use up memory. */
 const MAX_BODY = 64 * 1024
 
 function parse(raw: string): unknown {
@@ -63,16 +64,21 @@ function parse(raw: string): unknown {
 }
 
 const oneLine = (s: string) => s.replace(/[\r\n]+/g, " ").slice(0, 200)
+const safe = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
 
-interface Mail { to: string; replyTo: string; subject: string; text: string }
+interface Mail { to: string; replyTo: string; subject: string; text: string; html: string }
 
-/** Uses Resend if a key is set, otherwise SMTP. Returns null when neither is set up. */
+/**
+ * Uses Resend if its key is set, otherwise SMTP. Returns null when neither is set up.
+ * Without CONTACT_FROM, Resend's own test sender is used. That one only delivers to the
+ * address of the Resend account, so CONTACT_TO must then be that address.
+ */
 function mailer(): ((mail: Mail) => Promise<void>) | null {
   const { RESEND_API_KEY, CONTACT_FROM, SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS } = process.env
-  if (RESEND_API_KEY && CONTACT_FROM) {
+  if (RESEND_API_KEY) {
     const resend = new Resend(RESEND_API_KEY)
     return async (mail) => {
-      const { error } = await resend.emails.send({ from: `${site.name} <${CONTACT_FROM}>`, ...mail })
+      const { error } = await resend.emails.send({ from: `${site.name} <${CONTACT_FROM || "onboarding@resend.dev"}>`, ...mail })
       if (error) throw new Error(error.message)
     }
   }
@@ -83,6 +89,12 @@ function mailer(): ((mail: Mail) => Promise<void>) | null {
   }
   return null
 }
+
+/** A plain table that reads well in every mail program. */
+const page = (title: string, rows: string[][]) => `<div style="font-family:Arial,Helvetica,sans-serif;color:#17344c;max-width:640px">
+<h1 style="font-size:20px;color:#0c2b45;margin:0 0 16px">${safe(title)}</h1>
+<table style="border-collapse:collapse;width:100%">${rows.map(([k, v]) => `<tr><td style="padding:10px 16px 10px 0;border-top:1px solid #d5e1e9;vertical-align:top;white-space:nowrap;font-weight:bold">${safe(k)}</td><td style="padding:10px 0;border-top:1px solid #d5e1e9;vertical-align:top">${safe(v).replace(/\n/g, "<br>")}</td></tr>`).join("")}</table>
+<p style="color:#4c6276;font-size:14px;margin:20px 0 0">Reply to this email to answer the buyer directly.</p></div>`
 
 export async function POST(req: NextRequest) {
   if (!sameSite(req)) return NextResponse.json({ error: "Invalid request origin." }, { status: 403 })
@@ -104,7 +116,9 @@ export async function POST(req: NextRequest) {
 
   const reference = `SM-${new Date().toISOString().slice(2, 10).replace(/-/g, "")}-${crypto.randomUUID().slice(0, 4).toUpperCase()}`
   const label = { quote: "Quote request", api: "API enquiry", general: "Message" }[d.kind]
-  const rows = [["Reference", reference], ["Product", d.product], ["Quantity", d.quantity], ["Specification", d.specification], ["Destination", d.country], ["Documents", d.documents.join(", ")], ["Name", d.name], ["Company", d.company], ["Email", d.email], ["Phone", d.phone], ["Message", d.message]]
+  const products = d.product.split("\n").map((s) => s.trim()).filter(Boolean)
+  const about = products.length > 1 ? `${products[0]} and ${products.length - 1} more` : products[0] || d.name
+  const rows = [["Reference", reference], [products.length > 1 ? "Products" : "Product", products.join("\n")], ["Quantity", d.quantity], ["Required grade", d.grade], ["Limits and details", d.specification], ["Destination", d.country], ["Documents", d.documents.join(", ")], ["Name", d.name], ["Company", d.company], ["Email", d.email], ["Phone", d.phone], ["Message", d.message]].filter(([, v]) => v)
 
   const send = mailer()
   if (!send) {
@@ -115,8 +129,9 @@ export async function POST(req: NextRequest) {
     await send({
       to: process.env.CONTACT_TO || site.email,
       replyTo: oneLine(d.email),
-      subject: oneLine(`${label} ${reference}: ${d.product || d.name}`),
-      text: `${rows.filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join("\n")}\n\nReply to this email to answer the buyer directly.`,
+      subject: oneLine(`${label} ${reference}: ${about}`),
+      text: `${rows.map(([k, v]) => `${k}: ${v.replace(/\n/g, "\n  ")}`).join("\n")}\n\nReply to this email to answer the buyer directly.`,
+      html: page(`${label} ${reference}`, rows),
     })
   } catch (error) {
     console.error(`[enquiry] ${reference} failed to send:`, error instanceof Error ? error.message : error)

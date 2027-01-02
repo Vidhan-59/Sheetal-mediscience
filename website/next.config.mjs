@@ -5,6 +5,14 @@ import { fileURLToPath } from "node:url"
 const nextConfig = {
   poweredByHeader: false,
   outputFileTracingRoot: dirname(fileURLToPath(import.meta.url)),
+  // The product pages moved when the site was narrowed to pharma intermediates and APIs.
+  async redirects() {
+    const moved = ["2-mercapto-5-methoxybenzimidazole", "2-mercapto-benzimidazole", "diphenyl-acetonitrile", "diphenyl-acetic-acid", "dimethyl-isopropyl-chloride-hydrochloride", "benzhydryl-thioacetamide", "2-2-diphenyl-4-bromo-butyronitrile", "2-phenyl-butyric-acid"]
+    return [
+      { source: "/products", destination: "/pharma-intermediates", permanent: true },
+      { source: `/products/:slug(${moved.join("|")})`, destination: "/pharma-intermediates/:slug", permanent: true },
+    ]
+  },
   async headers() {
     return [
       {
